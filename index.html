@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Минки</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-app">
+        <!-- Верхняя панель -->
+        <div class="top-panel">
+            <div class="balance-display">
+                <div class="balance-item">
+                    <span class="balance-label">БАЛАНС</span>
+                    <span class="balance-value" id="userBalance">10 TON</span>
+                </div>
+                <div class="balance-item">
+                    <span class="balance-label">РАУНД</span>
+                    <span class="balance-value" id="roundTimer">10с</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основной контент -->
+        <div class="main-content">
+            <!-- Экран игры (активный по умолчанию) -->
+            <div class="screen game-screen active" id="gameScreen">
+                <div class="game-area">
+                    <div class="game-title">
+                        <h1>🎯 МИНКИ</h1>
+                        <div class="coefficient">x1.25</div>
+                    </div>
+
+                    <div class="selection-info">
+                        ВЫБРАНА: <span id="selectedCell">-</span>
+                    </div>
+
+                    <div class="game-grid" id="gameGrid">
+                        <!-- Ячейки 1-9 -->
+                    </div>
+
+                    <div class="players-count" id="playersCount">
+                        Игроков: <span>0</span>
+                    </div>
+
+                    <div class="bet-section">
+                        <input type="number" id="playerBet" placeholder="СТАВКА TON" min="1" max="10">
+                        <div class="quick-bets">
+                            <button class="quick-bet" data-bet="1">1</button>
+                            <button class="quick-bet" data-bet="2">2</button>
+                            <button class="quick-bet" data-bet="5">5</button>
+                            <button class="quick-bet" data-bet="10">10</button>
+                        </div>
+                        <button class="place-bet-btn" onclick="placeBet()">ПОСТАВИТЬ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Экран профиля -->
+            <div class="screen profile-screen" id="profileScreen">
+                <div class="profile-content">
+                    <div class="profile-header">
+                        <div class="avatar">👤</div>
+                        <h2>Ваш профиль</h2>
+                    </div>
+                    
+                    <div class="profile-info">
+                        <div class="info-item">
+                            <span class="info-label">Баланс:</span>
+                            <span class="info-value" id="profileBalance">10 TON</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Игр сыграно:</span>
+                            <span class="info-value" id="gamesPlayed">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Побед:</span>
+                            <span class="info-value" id="winsCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Проигрышей:</span>
+                            <span class="info-value" id="lossesCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <h3>Статистика</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="winRate">0%</div>
+                                <div class="stat-label">Винрейт</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalWagered">0</div>
+                                <div class="stat-label">Всего ставок</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Экран настроек -->
+            <div class="screen settings-screen" id="settingsScreen">
+                <div class="settings-content">
+                    <h2>Настройки</h2>
+                    
+                    <div class="settings-section">
+                        <h3>Звуки</h3>
+                        <div class="setting-item">
+                            <span>Звуки игры</span>
+                            <label class="switch">
+                                <input type="checkbox" id="soundEnabled" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Вибрация</span>
+                            <label class="switch">
+                                <input type="checkbox" id="vibrationEnabled" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Внешний вид</h3>
+                        <div class="setting-item">
+                            <span>Темная тема</span>
+                            <label class="switch">
+                                <input type="checkbox" id="darkTheme" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Игра</h3>
+                        <div class="setting-item">
+                            <span>Авто-ставка</span>
+                            <label class="switch">
+                                <input type="checkbox" id="autoBet">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="settings-btn" onclick="resetStats()">Сбросить статистику</button>
+                        <button class="settings-btn" onclick="resetGame()">Новая игра</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижняя навигационная панель -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" data-screen="gameScreen" onclick="switchScreen('gameScreen')">
+                <span class="nav-icon">🎮</span>
+                <span class="nav-label">Играть</span>
+            </button>
+            <button class="nav-btn" data-screen="profileScreen" onclick="switchScreen('profileScreen')">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Профиль</span>
+            </button>
+            <button class="nav-btn" data-screen="settingsScreen" onclick="switchScreen('settingsScreen')">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Настройки</span>
+            </button>
+        </div>
+
+        <!-- Анимация результатов -->
+        <div class="results-animation" id="resultsAnimation">
+            <div class="animation-content" id="animationContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
